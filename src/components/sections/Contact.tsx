@@ -2,14 +2,21 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
 
-export default function Contact() {
+import type { LegalTab } from "../LegalModal";
+
+interface ContactProps {
+  onOpenLegal?: (tab: LegalTab) => void;
+}
+
+export default function Contact({ onOpenLegal }: ContactProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [formData, setFormData] = useState({
     name: "",
     company: "",
     phone: "",
     email: "",
-    requirement: ""
+    requirement: "",
+    website: ""
   });
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -57,6 +64,7 @@ export default function Contact() {
       phone: formData.phone.trim(),
       email: formData.email.trim(),
       requirement: formData.requirement.trim(),
+      website: formData.website,
     };
     
     // Final defensive guard checks before firing submission
@@ -90,7 +98,7 @@ export default function Contact() {
 
       if (response.ok) {
         setStatus("success");
-        setFormData({ name: "", company: "", phone: "", email: "", requirement: "" });
+        setFormData({ name: "", company: "", phone: "", email: "", requirement: "", website: "" });
       } else {
         setStatus("error");
         setErrorMessage(data.error || `Server error (${response.status}). Please try again.`);
@@ -275,6 +283,20 @@ export default function Contact() {
                   />
                 </div>
 
+                {/* Honeypot field for bot detection (hidden from real users) */}
+                <div aria-hidden="true" className="absolute left-[-9999px] top-auto w-px h-px overflow-hidden">
+                  <label htmlFor="website">Website</label>
+                  <input
+                    id="website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                  />
+                </div>
+
                 <button
                   type="submit"
                   disabled={status === "submitting" || !!phoneWarning || !!emailWarning}
@@ -293,6 +315,28 @@ export default function Contact() {
                     </>
                   )}
                 </button>
+
+                {onOpenLegal && (
+                  <p className="text-[11px] text-gray-400 text-center">
+                    By submitting, you agree to our{" "}
+                    <button
+                      type="button"
+                      onClick={() => onOpenLegal("privacy")}
+                      className="underline hover:text-primary transition-colors"
+                    >
+                      Privacy Policy
+                    </button>{" "}
+                    and{" "}
+                    <button
+                      type="button"
+                      onClick={() => onOpenLegal("terms")}
+                      className="underline hover:text-primary transition-colors"
+                    >
+                      Terms of Use
+                    </button>
+                    .
+                  </p>
+                )}
 
                 {/* Main Submission Error Banner */}
                 {status === "error" && (

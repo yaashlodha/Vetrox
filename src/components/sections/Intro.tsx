@@ -35,6 +35,8 @@ export default function Intro() {
             <img 
               src="/media/cullets-clear-photo.webp" 
               alt="Clear processed glass cullets" 
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
             />

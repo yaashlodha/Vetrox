@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import type SMTPTransport from "nodemailer/lib/smtp-transport/index.js";
 
 export interface ContactPayload {
   name: string;
@@ -9,6 +10,59 @@ export interface ContactPayload {
 }
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+// Simple sliding-window in-memory rate limiter (5 requests / 10 min / IP).
+// Note: in serverless deployments memory is per-instance, so pair with WAF/Turnstile at scale.
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const requestLog = new Map<string, number[]>();
+
+export function getClientIp(
+  headers?: Record<string, string | string[] | undefined>,
+  fallbackAddress?: string
+): string {
+  const forwarded = headers?.["x-forwarded-for"];
+  if (typeof forwarded === "string" && forwarded.trim()) {
+    return forwarded.split(",")[0].trim();
+  }
+  if (Array.isArray(forwarded) && forwarded.length > 0) {
+    return forwarded[0].split(",")[0].trim();
+  }
+  const realIp = headers?.["x-real-ip"];
+  if (typeof realIp === "string" && realIp.trim()) {
+    return realIp.trim();
+  }
+  return fallbackAddress || "unknown";
+}
+
+export function checkRateLimit(clientKey: string, now = Date.now()): { allowed: boolean; retryAfterSec?: number } {
+  const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (requestLog.get(clientKey) ?? []).filter((ts) => ts > cutoff);
+
+  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
+    const oldest = recent[0];
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - now) / 1000));
+    requestLog.set(clientKey, recent);
+    return { allowed: false, retryAfterSec };
+  }
+
+  recent.push(now);
+  requestLog.set(clientKey, recent);
+
+  // Opportunistic cleanup so the map stays bounded
+  if (requestLog.size > 500) {
+    for (const [key, timestamps] of requestLog.entries()) {
+      const valid = timestamps.filter((ts) => ts > cutoff);
+      if (valid.length === 0) {
+        requestLog.delete(key);
+      } else {
+        requestLog.set(key, valid);
+      }
+    }
+  }
+
+  return { allowed: true };
+}
 
 export function escapeHtml(input: string): string {
   return input
@@ -25,12 +79,18 @@ function sanitizeHeaderValue(input: string): string {
 
 export function validateContactPayload(
   body: unknown
-): { data: ContactPayload } | { error: string } {
+): { data: ContactPayload } | { honeypot: true } | { error: string } {
   if (!body || typeof body !== "object") {
     return { error: "Invalid request body" };
   }
 
   const raw = body as Record<string, unknown>;
+
+  // Hidden honeypot field: real users leave this blank
+  if (typeof raw.website === "string" && raw.website.trim().length > 0) {
+    return { honeypot: true };
+  }
+
   const name = typeof raw.name === "string" ? raw.name.trim() : "";
   const company = typeof raw.company === "string" ? raw.company.trim() : "";
   const phone = typeof raw.phone === "string" ? raw.phone.trim() : "";
@@ -118,7 +178,7 @@ export async function sendContactEmail(
 
   try {
     const enableDebug = process.env.SMTP_DEBUG === "true";
-    const transportConfig = emailHost.includes("gmail.com")
+    const transportConfig: SMTPTransport.Options = emailHost.includes("gmail.com")
       ? {
           service: "gmail",
           auth: { user: emailUser, pass: emailPass },

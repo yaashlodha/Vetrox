@@ -1,6 +1,11 @@
 import { Mail, MapPin, Globe, Instagram, MessageSquare } from "lucide-react";
+import type { LegalTab } from "../LegalModal";
 
-export default function Footer() {
+interface FooterProps {
+  onOpenLegal?: (tab: LegalTab) => void;
+}
+
+export default function Footer({ onOpenLegal }: FooterProps) {
   return (
     <footer className="bg-primary text-white pt-16 md:pt-20 pb-8 md:pb-12 px-6 selection:bg-secondary selection:text-primary">
       <div className="max-w-7xl mx-auto">
@@ -16,8 +21,10 @@ export default function Footer() {
                 }}
               >
                 <img 
-                  src="/media/vetro-logo-white.webp" 
+                  src="/media/vetrox-logo-white.webp" 
                   alt="Vetrox Infinity Logo" 
+                  loading="lazy"
+                  decoding="async"
                   className="w-16 h-10 md:w-20 md:h-12 object-contain"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
@@ -39,7 +46,7 @@ export default function Footer() {
               <MapPin className="w-[18px] h-[18px] md:w-5 md:h-5 text-white/50 shrink-0 mt-1" />
               <p className="text-white/80 leading-relaxed text-sm md:text-base">
                 6/52, Diwana Rama Road<br />
-                Chennai, Tamilnadu , India
+                Chennai, Tamil Nadu, India
               </p>
             </div>
           </div>
@@ -81,7 +88,25 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-white/10 pt-8 md:pt-12 text-center space-y-4">
+        <div className="border-t border-white/10 pt-8 md:pt-12 text-center space-y-3">
+          {onOpenLegal && (
+            <div className="flex items-center justify-center gap-6 text-xs text-white/60">
+              <button
+                type="button"
+                onClick={() => onOpenLegal("privacy")}
+                className="hover:text-white transition-colors underline underline-offset-4"
+              >
+                Privacy Policy
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenLegal("terms")}
+                className="hover:text-white transition-colors underline underline-offset-4"
+              >
+                Terms of Use
+              </button>
+            </div>
+          )}
           <p className="text-white/40 text-[10px] md:text-sm">
             ©2026 Vetrox.co.in. All rights reserved to Vetrox Private Limited.
           </p>

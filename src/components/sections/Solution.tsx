@@ -205,6 +205,28 @@ export default function Solution() {
                 </div>
               </div>
 
+              <p className="text-[11px] md:text-xs text-foreground/45 text-center leading-relaxed max-w-2xl mx-auto">
+                *Industry benchmarks: ~315 kg CO&#8322; prevented per metric ton of recycled glass cullet (referenced by{" "}
+                <a
+                  href="https://feve.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-primary transition-colors"
+                >
+                  FEVE
+                </a>
+                , British Glass, and{" "}
+                <a
+                  href="https://www.aigmf.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-primary transition-colors"
+                >
+                  AIGMF
+                </a>
+                ). Tree equivalent uses ~21 kg CO&#8322;/tree/year; actual recovery rates and emissions savings vary by region, furnace efficiency, and cullet quality.
+              </p>
+
              
             </div>
           </motion.div>

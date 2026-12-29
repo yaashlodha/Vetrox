@@ -2,7 +2,12 @@ import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
 import dotenv from "dotenv";
-import { sendContactEmail, validateContactPayload } from "./api/_contactHelper";
+import {
+  checkRateLimit,
+  getClientIp,
+  sendContactEmail,
+  validateContactPayload,
+} from "./api/_contactHelper.js";
 
 dotenv.config();
 
@@ -10,6 +15,7 @@ async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
+  app.set("trust proxy", true);
   app.use(express.json({ limit: "32kb" }));
 
   // Handle malformed JSON payloads cleanly
@@ -22,7 +28,19 @@ async function startServer() {
 
   // API routes
   app.post("/api/contact", async (req, res) => {
+    const clientIp = getClientIp(req.headers, req.socket.remoteAddress);
+    const rate = checkRateLimit(clientIp);
+    if (!rate.allowed) {
+      res.setHeader("Retry-After", String(rate.retryAfterSec ?? 60));
+      return res.status(429).json({
+        error: "Too many requests. Please wait a few minutes before trying again.",
+      });
+    }
+
     const validation = validateContactPayload(req.body);
+    if ("honeypot" in validation) {
+      return res.status(200).json({ status: "ok" });
+    }
     if ("error" in validation) {
       return res.status(400).json({ error: validation.error });
     }

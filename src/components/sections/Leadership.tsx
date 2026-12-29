@@ -52,6 +52,8 @@ export default function Leadership() {
                 <img
                   src={leader.image}
                   alt={leader.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-700"
                   referrerPolicy="no-referrer"
                 />

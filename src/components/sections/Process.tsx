@@ -256,6 +256,8 @@ export default function Process() {
               <motion.img
                 src="/media/infinity-bottle.webp"
                 alt="Infinity Bottle"
+                loading="lazy"
+                decoding="async"
                 className="w-16 md:w-45 object-contain"
                 initial={{ opacity: 0, scale: 0.8, rotate: 0 }}
                 whileInView={{ opacity: 1, scale: 1, rotate: -80 }}
