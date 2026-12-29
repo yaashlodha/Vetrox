@@ -10,13 +10,13 @@ import Footer from "@/src/components/sections/Footer";
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-background selection:bg-primary/20 selection:text-primary scroll-smooth">
+    <main className="min-h-screen bg-background selection:bg-primary/20 selection:text-primary">
       <Navbar />
       <Hero />
       <div id="intro"><Intro /></div>
       <div id="vision"><VisionMission /></div>
-      <div id="process"><Process /></div>
-      <div id="solution"><Solution /></div>
+      <Process />
+      <Solution />
       <div id="leadership"><Leadership /></div>
       <Contact />
       <Footer />

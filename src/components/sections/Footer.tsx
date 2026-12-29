@@ -21,7 +21,7 @@ export default function Footer() {
                   className="w-16 h-10 md:w-20 md:h-12 object-contain"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
-                    e.currentTarget.src = "https://picsum.photos/seed/glass/100/100";
+                    e.currentTarget.style.display = "none";
                   }}
                 />
               </a>
@@ -36,7 +36,7 @@ export default function Footer() {
           <div className="space-y-4 md:space-y-6">
             <h4 className="text-white/50 uppercase tracking-widest text-[10px] md:text-xs font-bold">Headquarters</h4>
             <div className="flex gap-3 items-start">
-              <MapPin size={18} md:size={20} className="text-white/50 shrink-0 mt-1" />
+              <MapPin className="w-[18px] h-[18px] md:w-5 md:h-5 text-white/50 shrink-0 mt-1" />
               <p className="text-white/80 leading-relaxed text-sm md:text-base">
                 6/52, Diwana Rama Road<br />
                 Chennai, Tamilnadu , India
@@ -49,19 +49,21 @@ export default function Footer() {
             <h4 className="text-white/50 uppercase tracking-widest text-[10px] md:text-xs font-bold">Get in Touch</h4>
             <div className="flex flex-col sm:flex-row lg:flex-col gap-4 sm:gap-8 lg:gap-4">
               <div className="flex gap-3 items-center">
-                <Mail size={18} md:size={20} className="text-white/50" />
+                <Mail className="w-[18px] h-[18px] md:w-5 md:h-5 text-white/50" />
                 <a href="mailto:info@vetrox.co.in" className="text-white/80 hover:text-white transition-colors text-sm md:text-base">
                   info@vetrox.co.in
                 </a>
               </div>
               <div className="flex gap-3 items-center">
-                <Globe size={18} md:size={20} className="text-white/50" />
-                <span className="text-white/80 text-sm md:text-base">www.vetrox.co.in</span>
+                <Globe className="w-[18px] h-[18px] md:w-5 md:h-5 text-white/50" />
+                <a href="https://www.vetrox.co.in" target="_blank" rel="noopener noreferrer" className="text-white/80 hover:text-white transition-colors text-sm md:text-base">
+                  www.vetrox.co.in
+                </a>
               </div>
               <div className="flex gap-3 items-center">
-                <Instagram size={18} md:size={20} className="text-white/50" />
+                <Instagram className="w-[18px] h-[18px] md:w-5 md:h-5 text-white/50" />
                 <a 
-                  href="https://www.instagram.com/vetrox.co.in/?utm_source=ig_web_button_share_sheet" 
+                  href="https://www.instagram.com/vetrox.co.in/" 
                   target="_blank" 
                   rel="noopener noreferrer" 
                   className="text-white/80 hover:text-white transition-colors text-sm md:text-base"
@@ -70,7 +72,7 @@ export default function Footer() {
                 </a>
               </div>
               <div className="flex gap-3 items-center pt-2">
-                <MessageSquare size={18} md:size={20} className="text-secondary" />
+                <MessageSquare className="w-[18px] h-[18px] md:w-5 md:h-5 text-secondary" />
                 <a href="#contact" className="text-secondary font-bold hover:text-white transition-colors text-sm md:text-base underline underline-offset-4">
                   Send Bulk Requirement
                 </a>

@@ -38,10 +38,10 @@ export default function Contact() {
   const handleEmailChange = (value: string) => {
     setFormData((prev) => ({ ...prev, email: value }));
 
-    // Standard RFC 5322 Email Validation Regex
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const trimmed = value.trim();
 
-    if (value.length > 0 && !emailRegex.test(value)) {
+    if (trimmed.length > 0 && !emailRegex.test(trimmed)) {
       setEmailWarning("Invalid email address format");
     } else {
       setEmailWarning(null);
@@ -50,16 +50,24 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const payload = {
+      name: formData.name.trim(),
+      company: formData.company.trim(),
+      phone: formData.phone.trim(),
+      email: formData.email.trim(),
+      requirement: formData.requirement.trim(),
+    };
     
     // Final defensive guard checks before firing submission
-    const digitCount = formData.phone.replace(/\D/g, "").length;
+    const digitCount = payload.phone.replace(/\D/g, "").length;
     if (digitCount < 10 || digitCount > 12) {
       setPhoneWarning("Please enter a valid phone number (10-12 digits).");
       return;
     }
 
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!emailRegex.test(formData.email)) {
+    if (!emailRegex.test(payload.email)) {
       setEmailWarning("Please enter a valid email address.");
       return;
     }
@@ -71,17 +79,21 @@ export default function Contact() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
-      const data = await response.json();
+      let data: { error?: string } = {};
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        data = await response.json();
+      }
 
       if (response.ok) {
         setStatus("success");
         setFormData({ name: "", company: "", phone: "", email: "", requirement: "" });
       } else {
         setStatus("error");
-        setErrorMessage(data.details || data.error || "Server error");
+        setErrorMessage(data.error || `Server error (${response.status}). Please try again.`);
       }
     } catch (error) {
       console.error("Submission error:", error);
@@ -112,7 +124,9 @@ export default function Contact() {
               <div className="space-y-6">
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-widest text-primary mb-1">Direct Email</h4>
-                  <p className="text-[#1a3a3a] font-bold">info@vetrox.co.in</p>
+                  <a href="mailto:info@vetrox.co.in" className="text-[#1a3a3a] font-bold hover:text-primary transition-colors">
+                    info@vetrox.co.in
+                  </a>
                 </div>
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-widest text-primary mb-1">Office Hours</h4>
@@ -206,7 +220,7 @@ export default function Contact() {
                           <AlertCircle size={12} />
                           {phoneWarning}
                           {/* Matching upward bubble indicator */}
-                          <div className="absolute bottom-full left-4 w-2 h-2 bg-[#FFF8FA] border-t border-l border-red-200 rotate-45 -translate-y-[-5px]" />
+                          <div className="absolute bottom-full left-4 w-2 h-2 bg-[#FFF8FA] border-t border-l border-red-200 rotate-45 translate-y-[5px]" />
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -241,7 +255,7 @@ export default function Contact() {
                           <AlertCircle size={12} />
                           {emailWarning}
                           {/* Matching upward bubble indicator */}
-                          <div className="absolute bottom-full left-4 w-2 h-2 bg-[#FFF8FA] border-t border-l border-red-200 rotate-45 -translate-y-[-5px]" />
+                          <div className="absolute bottom-full left-4 w-2 h-2 bg-[#FFF8FA] border-t border-l border-red-200 rotate-45 translate-y-[5px]" />
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -296,7 +310,7 @@ export default function Contact() {
                       {errorMessage}
                     </p>
                     <p className="text-gray-500 text-[10px]">
-                      Please verify your credentials or email <a href="mailto:info@vetrox.co.in" className="underline font-bold">info@vetrox.co.in</a> directly.
+                      Please try again or email <a href="mailto:info@vetrox.co.in" className="underline font-bold">info@vetrox.co.in</a> directly.
                     </p>
                   </motion.div>
                 )}

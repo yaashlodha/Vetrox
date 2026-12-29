@@ -34,7 +34,7 @@ export default function Intro() {
           <div className="relative rounded-2xl md:rounded-[32px] overflow-hidden shadow-2xl aspect-[4/3]">
             <img 
               src="/media/cullets-clear-photo.webp" 
-              alt="Glass Furnace" 
+              alt="Clear processed glass cullets" 
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
             />

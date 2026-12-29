@@ -34,7 +34,7 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.5 }}
           className="text-secondary font-sans text-lg sm:text-xl md:text-2xl lg:text-3xl font-light tracking-[0.1em] sm:tracking-[0.2em] uppercase mb-10 md:mb-12 drop-shadow-md text-balance"
         >
-          <strong><b>Consumed</b></strong> by crores, <strong><b>manufactured</b></strong> by thousands, <strong><b>processed</b></strong> by one
+          <strong>Consumed</strong> by crores, <strong>manufactured</strong> by thousands, <strong>processed</strong> by one
         </motion.p>
 
         <motion.div
@@ -52,8 +52,8 @@ export default function Hero() {
       </div>
 
       {/* Decorative Glass Elements */}
-      <div className="absolute top-1/4 -left-20 w-64 h-64 bg-white/5 backdrop-blur-3xl rounded-full border border-white/10 -z-0" />
-      <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-primary/20 backdrop-blur-3xl rounded-full border border-white/10 -z-0" />
+      <div className="absolute top-1/4 -left-20 w-64 h-64 bg-white/5 backdrop-blur-3xl rounded-full border border-white/10 z-0" />
+      <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-primary/20 backdrop-blur-3xl rounded-full border border-white/10 z-0" />
     </section>
   );
 }

@@ -81,19 +81,12 @@ export default function Solution() {
                       key={i}
                       initial={{ opacity: 0, scale: 0 }}
                       whileInView={{ opacity: 1, scale: 1 }}
-                      animate={i < 45 ? {
-                        rotate: [0, -4, 4, -4, 4, 0],
-                      } : {}}
+                      whileHover={i < 45 ? { rotate: [0, -6, 6, 0] } : undefined}
                       viewport={{ once: true }}
                       transition={{ 
                         opacity: { delay: i * 0.005 },
                         scale: { delay: i * 0.005 },
-                        rotate: i < 45 ? {
-                          repeat: Infinity,
-                          duration: 0.4,
-                          repeatDelay: 2,
-                          ease: "easeInOut"
-                        } : {}
+                        rotate: { duration: 0.4, ease: "easeInOut" }
                       }}
                       className="flex justify-center"
                     >

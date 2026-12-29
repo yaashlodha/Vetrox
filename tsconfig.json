@@ -20,6 +20,11 @@
         "./*"
       ]
     },
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "useUnknownInCatchVariables": true,
+    "alwaysStrict": true,
     "allowImportingTsExtensions": true,
     "noEmit": true
   }

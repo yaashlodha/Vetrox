@@ -1,112 +1,39 @@
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
-import { fileURLToPath } from "url";
-import nodemailer from "nodemailer";
 import dotenv from "dotenv";
+import { sendContactEmail, validateContactPayload } from "./api/_contactHelper";
 
 dotenv.config();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
-  app.use(express.json());
+  app.use(express.json({ limit: "32kb" }));
+
+  // Handle malformed JSON payloads cleanly
+  app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (err && typeof err === "object" && "status" in err && (err as { status?: number }).status === 400) {
+      return res.status(400).json({ error: "Invalid JSON payload" });
+    }
+    return next(err);
+  });
 
   // API routes
   app.post("/api/contact", async (req, res) => {
-    const { name, company, phone, email, requirement } = req.body;
-
-    // Validate data
-    if (!name || !company || !phone || !email || !requirement) {
-      return res.status(400).json({ error: "All fields are required" });
+    const validation = validateContactPayload(req.body);
+    if ("error" in validation) {
+      return res.status(400).json({ error: validation.error });
     }
 
-    try {
-      const emailUser = process.env.EMAIL_USER;
-      const emailPass = process.env.EMAIL_PASS;
-      const emailHost = process.env.EMAIL_HOST || "smtp.titan.email";
-      const emailPort = Number(process.env.EMAIL_PORT) || 465;
-      const emailSecure = process.env.EMAIL_SECURE === "true" || emailPort === 465;
+    const result = await sendContactEmail(validation.data);
+    return res.status(result.status).json(result.body);
+  });
 
-      if (!emailUser || !emailPass) {
-        console.warn("EMAIL_USER or EMAIL_PASS environment variables are missing.");
-      }
-
-      // If using Gmail, use the specialized 'service' config which is more reliable
-      const transportConfig: any = {
-        host: emailHost,
-        port: emailPort,
-        secure: emailSecure,
-        auth: {
-          user: emailUser,
-          pass: emailPass,
-        },
-        tls: {
-          rejectUnauthorized: false,
-          minVersion: "TLSv1.2"
-        },
-        debug: true,
-        logger: true
-      };
-
-      if (emailHost.includes("gmail.com")) {
-        delete transportConfig.host;
-        delete transportConfig.port;
-        delete transportConfig.secure;
-        transportConfig.service = "gmail";
-      }
-
-      const transporter = nodemailer.createTransport(transportConfig);
-
-      const mailOptions = {
-        from: emailUser,
-        to: "info@vetrox.co.in",
-        subject: `New Contact Request from ${name} (${company})`,
-        text: `
-          Name: ${name}
-          Company: ${company}
-          Phone: ${phone}
-          Email: ${email}
-          
-          Requirement:
-          ${requirement}
-        `,
-        replyTo: email, // Allow the recipient to reply to the person who filled the form
-        html: `
-          <h3>New Contact Request</h3>
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Company:</strong> ${company}</p>
-          <p><strong>Phone:</strong> ${phone}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Requirement:</strong></p>
-          <p>${requirement.replace(/\n/g, '<br>')}</p>
-        `,
-      };
-
-      if (emailUser && emailPass) {
-        await transporter.sendMail(mailOptions);
-        console.log("Email sent successfully to info@vetrox.co.in");
-      } else {
-        console.log("Email simulation mode active (Missing SMTP credentials). Message details:");
-        console.log(mailOptions.text);
-      }
-
-      res.status(200).json({ status: "ok" });
-    } catch (error) {
-      console.error("Detailed SMTP Error:", error);
-      
-      const errorMessage = error instanceof Error ? error.message : "Unknown SMTP error";
-      
-      res.status(500).json({ 
-        error: "Authentication failed with the email provider.",
-        details: errorMessage,
-        suggestion: "Please verify your EMAIL_USER and EMAIL_PASS. If you have 2FA enabled, you may need an 'App Password'."
-      });
-    }
+  // Do not let unknown API routes fall through to SPA HTML
+  app.all("/api/*", (_req, res) => {
+    res.status(404).json({ error: "API route not found" });
   });
 
   // Vite middleware for development
@@ -120,7 +47,10 @@ async function startServer() {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
     app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+      if (req.path.startsWith("/media/") || req.path.startsWith("/assets/")) {
+        return res.status(404).send("Not found");
+      }
+      return res.sendFile(path.join(distPath, "index.html"));
     });
   }
 

@@ -15,13 +15,13 @@ import {
 
 const steps = [
   {
-    title: <b>Virgin Raw Material</b>,
+    title: "Virgin Raw Material",
     description: "Sourcing essential raw materials: Limestone, Soda ash, and Silica sand.",
     icon: GlassWater,
     color: "#064e3b" // emerald-950
   },
   {
-    title: "Preprocessing",
+    title: "Batching & Preprocessing",
     description: "Mixing raw materials with iron oxides and heating for initial preparation.",
     icon: Settings,
     color: "#065f46" // emerald-900
@@ -51,7 +51,7 @@ const steps = [
     color: "#34d399" // emerald-400
   },
   {
-    title: "Preprocessing",
+    title: "Cleaning & Preprocessing",
     description: "Removal of stickers, labels, and other contaminants from procured bottles.",
     icon: RefreshCw,
     color: "#059669" // emerald-600
@@ -78,9 +78,14 @@ const getInfinityPoint = (t: number, scale: number) => {
 
 
 
+interface Point {
+  x: number;
+  y: number;
+}
+
 // Sample many points along curve
-const sampleCurve = (samples: number, scale: number) => {
-  const points = [];
+const sampleCurve = (samples: number, scale: number): Point[] => {
+  const points: Point[] = [];
   const startT = 0.5 * Math.PI; // Start at the center crossover (top entry)
   for (let i = 0; i <= samples; i++) {
     const t = startT + (i / samples) * 2 * Math.PI; // Increase t to move toward Lower Left first
@@ -90,7 +95,7 @@ const sampleCurve = (samples: number, scale: number) => {
 };
 
 // Generate SVG path
-const generatePath = (points: any[]) => {
+const generatePath = (points: Point[]) => {
   return `M ${points.map((p) => `${p.x},${p.y}`).join(" L ")}`;
 };
 
@@ -275,21 +280,30 @@ export default function Process() {
               const StepIcon = step.icon;
               const isActive = hoveredIndex === i;
               const point = isMobile ? mobilePoints[i] : desktopPoints[i];
+              const viewBoxWidth = isMobile ? 440 : 1000;
+              const viewBoxHeight = isMobile ? 220 : 500;
+              const leftPct = 50 + (point.x / viewBoxWidth) * 100;
+              const topPct = 50 - (point.y / viewBoxHeight) * 100;
 
               return (
                 <div
                   key={i}
                   style={{
                     position: "absolute",
-                    left: `calc(50% + ${point.x}px)`,
-                    top: `calc(50% - ${point.y}px)`,
+                    left: `${leftPct}%`,
+                    top: `${topPct}%`,
                     transform: "translate(-50%, -50%)",
                   }}
                   className="z-10"
                 >
-                  <motion.div
+                  <motion.button
+                    type="button"
+                    aria-label={`Step ${i + 1}: ${step.title}`}
+                    aria-pressed={isActive}
                     onMouseEnter={() => !isMobile && setHoveredIndex(i)}
                     onMouseLeave={() => !isMobile && setHoveredIndex(null)}
+                    onFocus={() => setHoveredIndex(i)}
+                    onBlur={() => setHoveredIndex(null)}
                     onClick={() => isMobile && setHoveredIndex(hoveredIndex === i ? null : i)}
                     initial={{ scale: 0 }}
                     whileInView={{ scale: 1 }}
@@ -298,7 +312,7 @@ export default function Process() {
                       delay: i * 0.1,
                       scale: { type: "spring", stiffness: 260, damping: 20 }
                     }}
-                    className="relative cursor-pointer"
+                    className="relative cursor-pointer rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/40"
                   >
                     {/* Floating triangle indicator to highlight the 5th step (Sourcing & Procuring) */}
                     {i === 4 && (
@@ -310,14 +324,14 @@ export default function Process() {
                       </div>
                     )}
                     {isActive && (
-  <motion.div
-    layoutId="ripple"
-    className="absolute inset-0 rounded-full bg-teal-400/20"
-    initial={{ scale: 0.8, opacity: 0 }}
-    animate={{ scale: 1.8, opacity: 1 }}
-    transition={{ duration: 1.5, repeat: Infinity }}
-  />
-)}
+                      <motion.div
+                        layoutId="ripple"
+                        className="absolute inset-0 rounded-full bg-teal-400/20"
+                        initial={{ scale: 0.8, opacity: 0 }}
+                        animate={{ scale: 1.8, opacity: 1 }}
+                        transition={{ duration: 1.5, repeat: Infinity }}
+                      />
+                    )}
 
                     <motion.div
                       animate={{
@@ -344,7 +358,7 @@ export default function Process() {
                         {step.title}
                       </div>
                     </motion.div>
-                  </motion.div>
+                  </motion.button>
                 </div>
               );
             })}
@@ -359,7 +373,7 @@ export default function Process() {
             transition={{ delay: 0.1 }}
             className="text-sm md:text-lg text-gray-600 max-w-2xl mx-auto"
           >
-            The pointer indicated the start of Vetrox's process.
+            The pointer indicates the start of Vetrox's process.
           </motion.p>
         </div>
     </section>

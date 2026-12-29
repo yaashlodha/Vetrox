@@ -43,7 +43,7 @@ export default function VisionMission() {
               </div>
               <h3 className="text-xl md:text-2xl font-heading font-bold mb-4">Mission (by Engineers)</h3>
               <p className="text-base md:text-lg text-white/80 leading-relaxed">
-                Mastering the art of glass recovery: We bridge the industry gap by transforming raw waste into 100% pure, market ready resources through rigourous segregation and flawless excecution.
+                Mastering the art of glass recovery: We bridge the industry gap by transforming raw waste into 100% pure, market ready resources through rigorous segregation and flawless execution.
               </p>
             </div>
           </div>
